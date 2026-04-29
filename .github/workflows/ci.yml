@@ -1,0 +1,78 @@
+name: HyperRAG CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: |
+          pytest tests/ -v --tb=short --cov=. --cov-report=xml
+        env:
+          PYTHONPATH: .
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.xml
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - run: ruff check . --ignore E501,F401
+
+  deploy-streamlit:
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Streamlit Cloud
+        run: echo "Auto-deploy triggered on Streamlit Cloud via GitHub push"
+        # Streamlit Cloud auto-deploys from main branch
+        # Configure at https://share.streamlit.io
+
+  docker-build:
+    needs: [test]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build Docker image
+        run: docker build -t hyperrag:${{ github.sha }} .
+      - name: Test Docker image
+        run: |
+          docker run -d --name test-hyperrag -p 8501:8501 \
+            -e OPENAI_API_KEY=fake-key-for-build-test \
+            hyperrag:${{ github.sha }}
+          sleep 10
+          curl -f http://localhost:8501/_stcore/health || (docker logs test-hyperrag && exit 1)
+          docker stop test-hyperrag
