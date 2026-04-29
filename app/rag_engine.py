@@ -2,13 +2,9 @@
 HyperRAG Engine - Production-Grade RAG with Hybrid Search + ReAct Agent
 """
 
-import asyncio
 import time
-import hashlib
-import json
-from typing import AsyncGenerator, Optional
+from typing import AsyncGenerator
 import os
-
 
 class HyperRAGEngine:
     """
@@ -93,13 +89,21 @@ class HyperRAGEngine:
         if self.cache:
             cached = await self.cache.get_exact(query)
             if cached:
-                return {**cached, "cached": True, "latency_ms": (time.time() - t0) * 1000}
-
+                return {
+                    **cached,
+                    "cached": True,
+                    "latency_ms": (time.time() - t0) * 1000,
+                }
+        
         # L2: Semantic cache
         if self.cache:
             cached = await self.cache.get_semantic(query, threshold=0.92)
             if cached:
-                return {**cached, "cached": True, "latency_ms": (time.time() - t0) * 1000}
+                return {
+                    **cached,
+                    "cached": True,
+                    "latency_ms": (time.time() - t0) * 1000,
+                }
 
         # Query rewriting
         rewritten_query = query
