@@ -2,8 +2,6 @@
 HyperRAG - Production-Grade RAG System with ReAct Agent
 Main Streamlit Application Entry Point
 """
-
-import streamlit as st
 import sys
 import os
 
