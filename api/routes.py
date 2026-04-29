@@ -8,9 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from typing import List, Optional
-import asyncio
 import json
-import time
 import os
 import sys
 
@@ -66,18 +64,14 @@ class IngestResponse(BaseModel):
     num_docs: int
     index_size: str
     time_ms: float
-
-
+    
 class HealthResponse(BaseModel):
     status: str
     version: str
     index_ready: bool
     cache_backend: str
     features: dict
-
-
 # --- Startup ---
-
 @app.on_event("startup")
 async def startup_event():
     global rag_engine
@@ -94,10 +88,8 @@ async def startup_event():
             )
         except Exception as e:
             print(f"[WARNING] Failed to initialize RAG engine: {e}")
-
-
+            
 # --- Routes ---
-
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
     """Health check endpoint for load balancers and monitoring."""
@@ -114,8 +106,7 @@ async def health_check():
             "streaming": True,
         }
     )
-
-
+    
 @app.post("/ingest", response_model=IngestResponse)
 async def ingest_documents(request: IngestRequest):
     """
