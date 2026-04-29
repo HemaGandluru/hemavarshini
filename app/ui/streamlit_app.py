@@ -6,9 +6,7 @@ Production-grade RAG with ReAct Agent, hybrid search, and streaming
 import streamlit as st
 import asyncio
 import time
-import json
 import os
-from typing import Optional
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -297,11 +295,27 @@ def inject_css():
     .tag-cache { background: rgba(67,233,123,0.2); color: #43e97b; border: 1px solid rgba(67,233,123,0.4); }
     .tag-stream { background: rgba(255,101,132,0.2); color: #ff6584; border: 1px solid rgba(255,101,132,0.4); }
 
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
+    st.markdown(
+        """
+        <style>
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+    
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+    
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     /* Info box */
     .info-box {
         background: rgba(108,99,255,0.08);
